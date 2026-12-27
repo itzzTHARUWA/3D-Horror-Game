@@ -43,7 +43,7 @@
             justify-content: space-between;
             padding: 0 25px;
             font-size: 12px;
-            color: rgba(255, 255, 255, 0.35);
+            color: rgba(255, 255, 255, 0.4);
             z-index: 4;
             pointer-events: none;
         }
@@ -97,7 +97,6 @@
             100% { transform: translate(6px, -6px) scale(1.1); }
         }
     </style>
-    <!-- Three.js CDN -->
     <script src="https://cloudflare.com"></script>
 </head>
 <body>
@@ -129,7 +128,6 @@
         const subEl = document.getElementById('subtitle');
         const jumpscareEl = document.getElementById('jumpscare');
 
-        // Audio Context
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound(type) {
             if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -163,7 +161,6 @@
             }
         }
 
-        // Three.js Setup
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x000000, 0.14);
 
@@ -178,14 +175,12 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Flashlight (attached to player)
         const flashlight = new THREE.PointLight(0xffeedd, 2.2, 11);
         scene.add(flashlight);
 
         const ambient = new THREE.AmbientLight(0x111118, 0.35);
         scene.add(ambient);
 
-        // Maze Map (1 = Wall, 0 = Path, 2 = Key, 3 = Exit, 9 = Player Start, 8 = Monster Start)
         const CELL_SIZE = 3;
         const map = [
             [1,1,1,1,1,1,1,1,1,1],
@@ -206,7 +201,6 @@
         let playerStart = new THREE.Vector3();
         let monsterStart = new THREE.Vector3();
 
-        // Build 3D World
         const wallGeo = new THREE.BoxGeometry(CELL_SIZE, 3.5, CELL_SIZE);
         const wallMat = new THREE.MeshStandardMaterial({ color: 0x2a2a35, roughness: 0.9 });
 
@@ -222,7 +216,6 @@
         scene.add(ceiling);
 
         function buildMap() {
-            // Clear old objects
             wallBoxes.forEach(w => scene.remove(w.mesh));
             keyMeshes.forEach(k => scene.remove(k));
             if (exitMesh) scene.remove(exitMesh);
@@ -264,7 +257,6 @@
                 }
             }
 
-            // Create 3D Shadow Monster with Glowing Red Eyes
             monsterGroup = new THREE.Group();
             const bodyGeo = new THREE.CylinderGeometry(0.4, 0.6, 2.4, 12);
             const bodyMat = new THREE.MeshStandardMaterial({ color: 0x050000, roughness: 1 });
@@ -287,20 +279,16 @@
             scene.add(monsterGroup);
         }
 
-        // Player State & Controls
         let gameRunning = false;
         let yaw = 0;
         let keysCollected = 0;
         let moveForward = 0;
         let moveStrafe = 0;
-        let turnSpeed = 0;
 
-        // Keyboard
         let keys = {};
         window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
         window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
-        // Dual-Zone Touch Controls (Left = Move, Right = Look)
         let leftTouchId = null, leftStart = { x: 0, y: 0 };
         let rightTouchId = null, rightLastX = 0;
 
@@ -358,7 +346,6 @@
             requestAnimationFrame(animate);
             if (!gameRunning) return;
 
-            // Keyboard input
             let fwd = moveForward;
             let str = moveStrafe;
             if (keys['w']) fwd = 1;
@@ -380,11 +367,9 @@
             if (!checkWallCollision(camera.position.x + vx, camera.position.z)) camera.position.x += vx;
             if (!checkWallCollision(camera.position.x, camera.position.z + vz)) camera.position.z += vz;
 
-            // Flashlight follows player + flicker
             flashlight.position.copy(camera.position);
             flashlight.intensity = Math.random() < 0.03 ? 1.1 : 2.2;
 
-            // Rotate Keys & Check Pickup
             for (let i = keyMeshes.length - 1; i >= 0; i--) {
                 let k = keyMeshes[i];
                 k.rotation.y += 0.04;
@@ -402,7 +387,6 @@
                 }
             }
 
-            // Monster AI (chases player smoothly)
             const mSpeed = 0.035 + (keysCollected * 0.008);
             const dir = new THREE.Vector3().subVectors(camera.position, monsterGroup.position);
             dir.y = 0;
@@ -412,7 +396,6 @@
             monsterGroup.position.addScaledVector(dir, mSpeed);
             monsterGroup.lookAt(camera.position.x, 1.4, camera.position.z);
 
-            // Monster catches player -> JUMPSCARE
             if (distToPlayer < 1.15) {
                 gameRunning = false;
                 playSound('scream');
@@ -428,7 +411,6 @@
                 return;
             }
 
-            // Check Exit Win
             if (keysCollected === 3 && camera.position.distanceTo(exitMesh.position) < 1.6) {
                 gameRunning = false;
                 playSound('win');
@@ -461,4 +443,3 @@
     </script>
 </body>
 </html>
-
